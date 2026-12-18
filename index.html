@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight Escape</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js" } }
+</script>
+
+</head>
+<body>
+<div id="hud"><span id="itemsTxt">Items: 0/3</span><span id="lvlTxt">Level 1</span><span id="timeTxt">5:00</span></div>
+<div id="prompt"></div>
+<div id="vig"></div>
+<div id="hide"></div>
+<canvas id="map" width="170" height="170"></canvas>
+<div id="dbg"></div>
+<div id="scr">
+  <h1 id="ttl">Midnight Escape</h1>
+  <p id="msg">You are locked in an abandoned house. Collect the items (keys and tools), open the main door, and escape before time runs out. Choose a difficulty below (or press 1, 2, 3). Beware of The Phantom!<br><br><b>↑ ↓</b> move · <b>← →</b> turn · <b>Shift</b> run (noisy!) · <b>E</b> pick up / open door · <b>C</b> hide · <b>F</b> flashlight · <b>M</b> map · <b>Esc</b> pause · <b>G</b> debug</p>
+  <div id="diff"><button data-d="easy">Easy</button><button data-d="medium" class="sel">Medium</button><button data-d="hard">Hard</button></div>
+  <button id="go">Start</button>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
