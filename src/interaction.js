@@ -1,5 +1,5 @@
 // interaction.js - picking up items, opening the door, hiding in wardrobes [REQ: Interaction]
-// Owner: Member 2
+
 import { sfx } from './audio.js';
 import { DOOR } from './config.js';
 import { setHideOverlay } from './ui.js';

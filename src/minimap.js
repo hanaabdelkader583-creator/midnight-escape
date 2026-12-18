@@ -1,5 +1,5 @@
 // minimap.js - 2D map in the corner (M toggles). Shows rooms, walls, stairs, items, door, you, and the ghost when it is close.
-// Owner: Member 2
+
 import { DOOR } from './config.js';
 
 const mmCv = document.getElementById('map'), mmG = mmCv.getContext('2d'), MM_S = 170, MM_K = MM_S / 18;

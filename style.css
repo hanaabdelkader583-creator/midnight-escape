@@ -14,3 +14,8 @@ button{background:var(--accent);color:#111;border:0;border-radius:8px;padding:12
 #diff{display:flex;gap:8px;margin:14px 0 2px}
 #diff button{background:#2a2a33;color:var(--fg);padding:8px 18px;font-size:15px;margin:0}
 #diff button.sel{background:var(--accent);color:#111}
+#tools{position:fixed;top:44px;right:14px;display:none;gap:8px}
+#tools button{background:rgba(20,20,28,.75);color:var(--fg);font-size:14px;padding:6px 12px;margin:0;border:1px solid rgba(255,255,255,.25)}
+#tools button:hover,#extra button:hover{background:var(--accent);color:#111}
+#extra{display:none;gap:10px;margin-top:6px}
+#extra button{background:#2a2a33;color:var(--fg);padding:8px 20px;font-size:15px}

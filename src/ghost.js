@@ -1,5 +1,5 @@
 // ghost.js - The Phantom: model + AI state machine (PATROL / CHASE / CATCH) [REQ: Animation + AI]
-// Owner: Member 3
+
 import * as THREE from 'three';
 import { LEVELS, WAYPOINTS, GHOST_START, GHOST_PATROL_SPEED, DIFFICULTY } from './config.js';
 import { sfx } from './audio.js';

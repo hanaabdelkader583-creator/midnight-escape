@@ -1,7 +1,7 @@
 // textures.js - procedural textures drawn on a canvas [REQ: Texture mapping]
-// Owner: Hana. To use a real image instead: new THREE.TextureLoader().load('assets/wood.jpg')
+//  To use a real image instead: new THREE.TextureLoader().load('assets/wood.jpg')
 import * as THREE from 'three';
-//draw canvas and repeat textures
+
 export function makeTex(draw, rx = 1, ry = 1) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;

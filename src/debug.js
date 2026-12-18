@@ -1,5 +1,4 @@
 // debug.js - debug overlay (G): FPS, ghost state, live Model / View / Projection matrices [REQ: Transformations]
-// Owner: Member 3
 import { roomAt } from './world.js';
 
 const dbgEl = document.getElementById('dbg');

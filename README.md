@@ -21,7 +21,8 @@ Three.js loads from a CDN, so you need an internet connection and a local web se
 | C | Hide in or leave a wardrobe |
 | F | Flashlight on / off (saves battery) |
 | M | Mini-map |
-| Esc | Pause |
+| Esc or P | Pause / resume (the pause menu has Resume, Restart level and Home) |
+| V | Switch camera: first person (the girl's eyes) or third person (see the girl walk) |
 | 1 / 2 / 3 | Easy / Medium / Hard (on the main menu) |
 | G | Debug view: FPS, ghost state, live Model/View/Projection matrices |
 | J | In debug view: jump to the next goal |
@@ -78,4 +79,5 @@ All numbers are in `src/config.js` (`LEVELS`, `DIFFICULTY`, `NOISE`, `ROOMS`, `S
 - **Flashlight battery:** drains over time, dims and flickers when low. Green batteries are placed around the house.
 - **Stairs:** `groundY()` in `src/world.js` gives the floor height, so the camera follows the steps smoothly.
 
-
+## Git workflow
+Run `git pull` before you start, work mainly in your own files, make small commits often, then `git push`.

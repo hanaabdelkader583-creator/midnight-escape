@@ -1,5 +1,5 @@
 // lights.js - flashlight (with shadows), one coloured light per room, chandelier, per-room fog [REQ: Lighting + Animation]
-// Owner: Hana
+
 import * as THREE from 'three';
 import { ROOMS, SHADOWS } from './config.js';
 import { roomAt } from './world.js';

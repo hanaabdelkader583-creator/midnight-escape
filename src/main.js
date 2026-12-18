@@ -6,10 +6,11 @@ import { buildWorld } from './world.js';
 import { buildLights, updateLights, updateAtmosphere } from './lights.js';
 import { buildEffects, updateEffects } from './effects.js';
 import { createGhost, animateGhost } from './ghost.js';
+import { createGirl, updateGirl, placeThirdCam } from './girl.js';
 import { createPlayer, setupMouse, applyCamera } from './player.js';
 import { interact, toggleHide } from './interaction.js';
-import { game, loadLevel, updatePlay, onStartClick, pauseGame, cheatJump, setDifficulty } from './game.js';
-import { onButton, onDifficulty } from './ui.js';
+import { game, loadLevel, updatePlay, onStartClick, pauseGame, cheatJump, setDifficulty, goHome, restartLevel } from './game.js';
+import { onButton, onDifficulty, onExtra, setViewLabel } from './ui.js';
 import { drawMap } from './minimap.js';
 import { updateDebug } from './debug.js';
 
@@ -25,10 +26,13 @@ scene.fog = new THREE.FogExp2(0x050508, 0.04);                                  
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 60); // perspective projection
 camera.rotation.order = 'YXZ';
 scene.add(camera);
+const viewCam = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 60);   // third-person camera that follows the girl
+const ray = new THREE.Raycaster();
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  viewCam.aspect = innerWidth / innerHeight; viewCam.updateProjectionMatrix();
 });
 
 // --- Everything lives in one "context" object passed to the other modules ---
@@ -38,15 +42,21 @@ const ctx = {
   lights: buildLights(scene, camera),
   effects: buildEffects(scene),
   ghost: createGhost(scene),
+  girl: createGirl(scene),
   player: createPlayer(camera),
   down: {}, debug: false, showMap: true
 };
+
+// --- Pause and camera view ---
+function togglePause() { if (game.state === 'play') pauseGame(); else if (game.state === 'paused') onStartClick(ctx); }
+function toggleView() { ctx.player.view = ctx.player.view === 'third' ? 'first' : 'third'; setViewLabel(ctx.player.view); }
 
 // --- Input ---
 addEventListener('keydown', e => {
   if (e.code.startsWith('Arrow')) e.preventDefault();
   ctx.down[e.code] = true;
-  if (e.code === 'Escape') { if (game.state === 'play') pauseGame(); else if (game.state === 'paused') onStartClick(ctx); return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(); return; }          // Esc or P: pause / resume
+  if (e.code === 'KeyV') { toggleView(); return; }                                  // V: first person <-> the girl
   if (e.code === 'KeyM') ctx.showMap = !ctx.showMap;
   if (e.code === 'KeyG') ctx.debug = !ctx.debug;
   if (game.state !== 'play') {                                    // menu / pause / win / game-over: Enter or Space = button
@@ -64,6 +74,9 @@ addEventListener('keyup', e => { ctx.down[e.code] = false; });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) pauseGame(); });   // Esc while the mouse is locked
 setupMouse(ctx.player, renderer.domElement, () => game.state === 'play');
 onButton(() => onStartClick(ctx));
+onExtra(() => restartLevel(ctx), () => goHome(ctx), togglePause, toggleView);
+addEventListener('blur', () => pauseGame());                       // switching tab / window pauses automatically
+setViewLabel('first');
 onDifficulty(d => { if (game.action === 'start') setDifficulty(d); });
 
 // --- Main loop ---
@@ -83,7 +96,10 @@ function loop() {
   updateLights(ctx.lights, t, near, flashLevel, ctx.effects.neonOn);
   updateAtmosphere(scene, camera, dt);
   applyCamera(ctx.player);
-  renderer.render(scene, camera);
+  const third = ctx.player.view === 'third' && game.state !== 'menu' && !ctx.player.hidden;   // hiding in a wardrobe always uses the first-person view
+  updateGirl(ctx.girl, ctx.player, camera, t, dt, third);
+  if (third) placeThirdCam(viewCam, ctx.player, camera, ctx.world.walls, ray);
+  renderer.render(scene, third ? viewCam : camera);
   drawMap(ctx, ctx.showMap && game.state !== 'menu');
   updateDebug(ctx, dt, ctx.debug);
 }

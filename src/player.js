@@ -1,12 +1,12 @@
 // player.js - first-person camera movement, mouse look, wall collision [REQ: Camera + Interaction + Transformations]
-// Owner: Member 2
+
 import * as THREE from 'three';
 import { PLAYER_RADIUS, WALK, RUN, EYE, NOISE } from './config.js';
 import { sfx } from './audio.js';
 import { groundY } from './world.js';
 
 export function createPlayer(camera) {
-  return { camera, yaw: 0, pitch: 0, hidden: false, outPos: new THREE.Vector3(), stepT: 0, drag: false, flashOn: true, noiseR: 0, noiseMul: 1 };
+  return { camera, yaw: 0, pitch: 0, hidden: false, outPos: new THREE.Vector3(), stepT: 0, drag: false, flashOn: true, noiseR: 0, noiseMul: 1, view: 'first', moving: false, running: false };
 }
 
 // AABB collision: is the point (x, z) inside any wall box (expanded by the player's radius)?
@@ -37,13 +37,13 @@ export function updatePlayer(pl, dt, t, down, boxes) {
   if (down.ArrowRight) pl.yaw -= 2 * dt;
   const f = (down.ArrowUp ? 1 : 0) - (down.ArrowDown ? 1 : 0);
   let moving = false;
-  pl.noiseR = 0;
+  pl.noiseR = 0; pl.moving = false; pl.running = false;
   if (f && !pl.hidden) {
     const run = down.ShiftLeft || down.ShiftRight, sp = run ? RUN : WALK;
     const nx = p.x - Math.sin(pl.yaw) * f * sp * dt, nz = p.z - Math.cos(pl.yaw) * f * sp * dt;
     if (!blocked(boxes, nx, p.z)) p.x = nx;           // move each axis separately so you slide along walls
     if (!blocked(boxes, p.x, nz)) p.z = nz;
-    moving = true; pl.noiseR = (run ? NOISE.run : NOISE.walk) * pl.noiseMul;   // running is loud, walking is quiet
+    moving = true; pl.moving = true; pl.running = !!run; pl.noiseR = (run ? NOISE.run : NOISE.walk) * pl.noiseMul;   // running is loud, walking is quiet
     pl.stepT -= dt;
     if (pl.stepT <= 0) { sfx.step(); pl.stepT = run ? 0.3 : 0.48; }
   }

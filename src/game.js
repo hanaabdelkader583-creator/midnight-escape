@@ -1,5 +1,5 @@
 // game.js - game state, levels, timer, battery, pause, win / lose logic, per-frame update while playing
-// Owner: Member 2
+
 import { LEVELS, NAMES, EYE, START_POS, DOOR, BATTERIES, DIFFICULTY } from './config.js';
 import { groundY } from './world.js';
 import { sfx, initAudio } from './audio.js';
@@ -7,7 +7,7 @@ import { makeItem } from './items.js';
 import { resetGhost, updateGhost } from './ghost.js';
 import { updatePlayer } from './player.js';
 import { nearItem, nearWardrobe } from './interaction.js';
-import { setHUD, setPrompt, setVignette, setHideOverlay, hideScreen, showScreen, markDifficulty, HELP } from './ui.js';
+import { setHUD, setPrompt, setVignette, setHideOverlay, hideScreen, showScreen, markDifficulty, showMenu, setTools, HELP } from './ui.js';
 
 // Shared game state. state: menu | play | paused | win | caught | time
 export const game = { diff: 'medium', state: 'menu', action: 'start', lvl: 0, got: 0, need: 3, battery: 100, tLeft: 300, doorOpen: false, items: [], hbT: 0 };
@@ -28,8 +28,7 @@ export function loadLevel(ctx, i) {
 }
 
 function begin(ctx) {
-  hideScreen(); game.state = 'play';
-  try { ctx.renderer.domElement.requestPointerLock(); } catch (_) {}
+  hideScreen(); game.state = 'play'; setTools(true);       // no forced pointer lock: pause / resume stay instant (click the game to use mouse look)
 }
 
 export function setDifficulty(d) { game.diff = d; markDifficulty(d); }   // Easy / Medium / Hard
@@ -38,7 +37,7 @@ export function pauseGame() {                       // Esc
   if (game.state !== 'play') return;
   game.state = 'paused'; game.action = 'resume';
   try { document.exitPointerLock(); } catch (_) {}
-  showScreen('Paused', HELP, 'Resume');
+  showScreen('Paused', HELP, 'Resume', false, 2);
 }
 
 export function endGame(ctx, res) {
@@ -48,14 +47,14 @@ export function endGame(ctx, res) {
     sfx.win();
     if (game.lvl < LEVELS.length - 1) {
       game.action = 'next';
-      showScreen('Level ' + (game.lvl + 1) + ' Complete!', 'You escaped. The Phantom gets faster next time.', 'Next level');
+      showScreen('Level ' + (game.lvl + 1) + ' Complete!', 'You escaped. The Phantom gets faster next time.', 'Next level', false, 1);
     } else {
       game.action = 'start';
-      showScreen('You Escaped!', 'You beat all 3 levels. Congratulations!', 'Play again', true);
+      showScreen('You Escaped!', 'You beat all 3 levels. Congratulations!', 'Play again', true, 1);
     }
   } else {
     sfx.lose(); game.action = 'retry';
-    showScreen('Game Over', res === 'caught' ? 'The Phantom caught you.' : 'Time ran out.', 'Retry level');
+    showScreen('Game Over', res === 'caught' ? 'The Phantom caught you.' : 'Time ran out.', 'Retry level', false, 1);
   }
 }
 
@@ -66,6 +65,16 @@ export function onStartClick(ctx) {
   if (game.action === 'resume') { begin(ctx); return; }
   if (game.action === 'start') game.lvl = 0; else if (game.action === 'next') game.lvl++;
   loadLevel(ctx, game.lvl); begin(ctx);
+}
+
+// Restart the current level from the pause menu
+export function restartLevel(ctx) { initAudio(); loadLevel(ctx, game.lvl); begin(ctx); }
+
+// Back to the home page (main menu) without reloading the page
+export function goHome(ctx) {
+  try { document.exitPointerLock(); } catch (_) {}
+  game.state = 'menu'; game.action = 'start'; game.lvl = 0;
+  loadLevel(ctx, 0); showMenu();
 }
 
 // Debug cheat (J): jump to the next required item, or to the door when everything is collected
