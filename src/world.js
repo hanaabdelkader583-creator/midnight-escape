@@ -1,5 +1,5 @@
 // world.js - the house: 4 different rooms, a sunken basement with 2 staircases, props, main door
-// [REQ: 3D world + Transformations + Texture mapping]  Owner: Member 1
+// [REQ: 3D world + Transformations + Texture mapping]  Owner: Hana
 import * as THREE from 'three';
 import { T } from './textures.js';
 import { DOOR } from './config.js';
@@ -39,7 +39,8 @@ export function buildWorld(scene) {
     if (solid) { walls.push(m); boxes.push(new THREE.Box3().setFromObject(m)); }
     return m;
   }
-  function wallBox(x, z, w, d, o = {}) {               // wall with a different material on each side (= each room)
+  // wall with a different material on each side based on room
+  function wallBox(x, z, w, d, o = {}) {               
     const { y = 1.5, h = 3, solid = true } = o, len = Math.max(w, d);
     const f = (dx, dz) => wallMat(roomAt(x + dx, z + dz), len, h), dark = wallMat('out', 1, 1);
     const m = new THREE.Mesh(bx(w, h, d), [f(w / 2 + .3, 0), f(-w / 2 - .3, 0), dark, dark, f(0, d / 2 + .3), f(0, -d / 2 - .3)]);
