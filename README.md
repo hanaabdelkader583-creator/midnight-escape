@@ -78,5 +78,4 @@ All numbers are in `src/config.js` (`LEVELS`, `DIFFICULTY`, `NOISE`, `ROOMS`, `S
 - **Flashlight battery:** drains over time, dims and flickers when low. Green batteries are placed around the house.
 - **Stairs:** `groundY()` in `src/world.js` gives the floor height, so the camera follows the steps smoothly.
 
-## Git workflow
-Run `git pull` before you start, work mainly in your own files, make small commits often, then `git push`.
+
