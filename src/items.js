@@ -1,8 +1,12 @@
 // items.js - models for the collectible items: key, crowbar, fuse [REQ: materials + Transformations (scale)]
-// Owner: Member 1
+// Owner: Hana
 import * as THREE from 'three';
 import { groundY } from './world.js';
-
+//MeshPhongMaterial:	A material that uses Phong shading, so it can have shiny highlights
+//color:	The base color of the object (0xffd24a = gold)
+//specular:	The color of the shiny highlight. 0xffffff = white
+//shininess:	How small and sharp the highlight is. High number = small, sharp spot (metal). Low number = big, soft spot (plastic)
+//emissive:	The object glows by itself a little, even without light
 export function makeItem(type, x, z) {
   const g = new THREE.Group();
   const gold = new THREE.MeshPhongMaterial({ color: 0xffd24a, specular: 0xffffff, shininess: 120, emissive: 0x332200 }); // shiny metal
