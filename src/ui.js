@@ -1,5 +1,5 @@
 // ui.js - HUD, prompts, menu / pause / win / game-over screens, vignette
-
+// Owner: Member 2
 const $ = id => document.getElementById(id);
 const INTRO = $('msg').innerHTML;                 // the main-menu text (with bold keys), so Home can restore it
 export const HELP = 'Up/Down arrows move, Left/Right turn, Shift run (noisy!), E pick up / open door, C hide in a wardrobe, F flashlight, M map, V camera view (first person / the girl), P or Esc pause, G debug (then J jumps to the next goal).';
@@ -22,9 +22,14 @@ export function showMenu() {
   $('scr').style.display = 'flex'; $('vig').style.opacity = 0;
 }
 // extra: 0 = only the main button, 1 = + Home, 2 = + Restart level and Home
-export function showScreen(title, msg, btn, diff = false, extra = 0) {
+let subTimer;
+export function setSub(text, col) {                      // subtitle for ghost dialogue
+  const el = $('sub'); el.textContent = text; el.style.color = col; el.style.opacity = 1;
+  clearTimeout(subTimer); subTimer = setTimeout(() => { el.style.opacity = 0; }, 3500);
+}
+export function showScreen(title, msg, btn, diff = false, extra = 0, homeLabel = 'Home') {
   $('diff').style.display = diff ? 'flex' : 'none'; setTools(false);
-  $('extra').style.display = extra ? 'flex' : 'none'; $('restart').style.display = extra === 2 ? 'inline-block' : 'none';
+  $('extra').style.display = extra ? 'flex' : 'none'; $('restart').style.display = extra === 2 ? 'inline-block' : 'none'; $('home').textContent = homeLabel; $('sub').style.opacity = 0;
   $('ttl').textContent = title; $('msg').textContent = msg; $('go').textContent = btn + ' (Enter)';
   $('scr').style.display = 'flex'; $('vig').style.opacity = 0;
 }

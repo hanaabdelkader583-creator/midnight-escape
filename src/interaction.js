@@ -1,8 +1,9 @@
 // interaction.js - picking up items, opening the door, hiding in wardrobes [REQ: Interaction]
-
+// Owner: Member 2
 import { sfx } from './audio.js';
 import { DOOR } from './config.js';
 import { setHideOverlay } from './ui.js';
+import { readPage, winFree } from './game.js';
 
 export function nearItem(ctx) {
   const p = ctx.camera.position;
@@ -20,8 +21,12 @@ export function interact(ctx) {
   const item = nearItem(ctx);
   if (item) {
     item.visible = false;
-    if (item.userData.type === 'battery') game.battery = Math.min(100, game.battery + 35); else game.got++;
-    sfx.pickup(); return;
+    const type = item.userData.type;
+    sfx.pickup();
+    if (type === 'page') { game.pages.push(game.lvl); readPage(ctx, game.lvl); return; }   // optional story page: does not count as a required item
+    if (type === 'battery') game.battery = Math.min(100, game.battery + 35); else game.got++;
+    if (game.locketMode && game.got >= game.need) winFree(ctx);                           // relic found: the ghosts are free
+    return;
   }
   if (game.got === game.need && !game.doorOpen && Math.hypot(p.x - DOOR[0], p.z - DOOR[1]) < 3) {
     game.doorOpen = true;
@@ -40,6 +45,6 @@ export function toggleHide(ctx) {
   const s = nearWardrobe(ctx);
   if (s) {
     pl.outPos.copy(p); pl.hidden = true; p.set(s[0], 1.6, s[1]);
-    ctx.ghost.chaseT = 0; setHideOverlay(true); sfx.hideIn();
+    ctx.ghost.chaseT = 0; ctx.ghost2.chaseT = 0; setHideOverlay(true); sfx.hideIn();
   }
 }

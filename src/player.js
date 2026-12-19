@@ -1,5 +1,5 @@
 // player.js - first-person camera movement, mouse look, wall collision [REQ: Camera + Interaction + Transformations]
-
+// Owner: Member 2
 import * as THREE from 'three';
 import { PLAYER_RADIUS, WALK, RUN, EYE, NOISE } from './config.js';
 import { sfx } from './audio.js';

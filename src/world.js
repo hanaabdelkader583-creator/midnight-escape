@@ -1,5 +1,5 @@
 // world.js - the house: 4 different rooms, a sunken basement with 2 staircases, props, main door
-// [REQ: 3D world + Transformations + Texture mapping] 
+// [REQ: 3D world + Transformations + Texture mapping]  Owner: Member 1
 import * as THREE from 'three';
 import { T } from './textures.js';
 import { DOOR } from './config.js';

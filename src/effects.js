@@ -1,5 +1,5 @@
 // effects.js - ambient animations: flickering kitchen neon, dripping faucet, portraits with following eyes, rising steam
-
+// Owner: Member 3
 import * as THREE from 'three';
 import { makeTex } from './textures.js';
 import { sfx } from './audio.js';

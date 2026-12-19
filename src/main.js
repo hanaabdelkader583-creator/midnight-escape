@@ -5,7 +5,7 @@ import { SHADOWS } from './config.js';
 import { buildWorld } from './world.js';
 import { buildLights, updateLights, updateAtmosphere } from './lights.js';
 import { buildEffects, updateEffects } from './effects.js';
-import { createGhost, animateGhost } from './ghost.js';
+import { createGhost, createGhost2, animateGhost } from './ghost.js';
 import { createGirl, updateGirl, placeThirdCam } from './girl.js';
 import { createPlayer, setupMouse, applyCamera } from './player.js';
 import { interact, toggleHide } from './interaction.js';
@@ -42,6 +42,7 @@ const ctx = {
   lights: buildLights(scene, camera),
   effects: buildEffects(scene),
   ghost: createGhost(scene),
+  ghost2: createGhost2(scene),
   girl: createGirl(scene),
   player: createPlayer(camera),
   down: {}, debug: false, showMap: true
@@ -87,7 +88,7 @@ function loop() {
 
   game.items.forEach((k, i) => { k.rotation.y = t * 2; k.position.y = k.userData.baseY + Math.sin(t * 2 + i) * 0.12; }); // rotating, floating items
   if (game.doorOpen) ctx.world.door.position.y = Math.min(4.5, ctx.world.door.position.y + dt * 1.5);                    // door slides open
-  animateGhost(ctx.ghost, t);
+  animateGhost(ctx.ghost, t); animateGhost(ctx.ghost2, t);
   if (game.state === 'menu') ctx.player.yaw += dt * 0.15;
 
   const near = game.state === 'play' ? updatePlay(ctx, dt, t) : 0;

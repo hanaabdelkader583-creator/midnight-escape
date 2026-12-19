@@ -1,5 +1,5 @@
 // minimap.js - 2D map in the corner (M toggles). Shows rooms, walls, stairs, items, door, you, and the ghost when it is close.
-
+// Owner: Member 2
 import { DOOR } from './config.js';
 
 const mmCv = document.getElementById('map'), mmG = mmCv.getContext('2d'), MM_S = 170, MM_K = MM_S / 18;
@@ -17,12 +17,13 @@ export function drawMap(ctx, show) {
   ctx.world.boxes.forEach(b => { if (!b.isEmpty()) g.fillRect(mmx(b.min.x), mmz(b.min.z), (b.max.x - b.min.x) * MM_K, (b.max.z - b.min.z) * MM_K); });
   g.fillStyle = '#e8b84a'; if (!ctx.game.doorOpen) g.fillRect(mmx(DOOR[0] - 1), mmz(DOOR[1]) - 1, 2 * MM_K, 3);               // main door
   ctx.game.items.forEach(k => {
-    if (!k.visible) return;
+    if (!k.visible || k.userData.type === 'page') return;
     g.fillStyle = k.userData.type === 'battery' ? '#55ff55' : '#ffd24a';
     g.beginPath(); g.arc(mmx(k.position.x), mmz(k.position.z), 3, 0, 7); g.fill();
   });
-  const gh = ctx.ghost;
-  if (gh.dist < 8 || ctx.debug) { g.fillStyle = '#ff3333'; g.beginPath(); g.arc(mmx(gh.group.position.x), mmz(gh.group.position.z), 4, 0, 7); g.fill(); }
+  [[ctx.ghost, '#66aaff'], [ctx.ghost2, '#ff5533']].forEach(([gh, col]) => {      // blue ghost and red ghost
+    if (gh.active && (gh.dist < 8 || ctx.debug)) { g.fillStyle = col; g.beginPath(); g.arc(mmx(gh.group.position.x), mmz(gh.group.position.z), 4, 0, 7); g.fill(); }
+  });
   if (ctx.player.noiseR > 0) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(mmx(p.x), mmz(p.z), ctx.player.noiseR * MM_K, 0, 7); g.stroke(); }   // noise radius
   g.save(); g.translate(mmx(p.x), mmz(p.z)); g.rotate(-ctx.player.yaw);
   g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 5); g.lineTo(-4, 5); g.closePath(); g.fill(); g.restore();      // player arrow
