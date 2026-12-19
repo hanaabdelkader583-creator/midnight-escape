@@ -6,7 +6,7 @@ import { sfx } from './audio.js';
 import { groundY } from './world.js';
 
 export function createPlayer(camera) {
-  return { camera, yaw: 0, pitch: 0, hidden: false, outPos: new THREE.Vector3(), stepT: 0, drag: false, flashOn: true, noiseR: 0, noiseMul: 1, view: 'first', moving: false, running: false };
+  return { camera, yaw: 0, pitch: 0, hidden: false, outPos: new THREE.Vector3(), stepT: 0, drag: false, flashOn: true, noiseR: 0, noiseMul: 1, view: 'first', pitchV: 0, moving: false, running: false };
 }
 
 // AABB collision: is the point (x, z) inside any wall box (expanded by the player's radius)?
@@ -45,8 +45,13 @@ export function updatePlayer(pl, dt, t, down, boxes) {
     if (!blocked(boxes, p.x, nz)) p.z = nz;
     moving = true; pl.moving = true; pl.running = !!run; pl.noiseR = (run ? NOISE.run : NOISE.walk) * pl.noiseMul;   // running is loud, walking is quiet
     pl.stepT -= dt;
-    if (pl.stepT <= 0) { sfx.step(); pl.stepT = run ? 0.3 : 0.48; }
+    if (pl.stepT <= 0) { sfx.step(); pl.stepT = run ? 0.25 : 0.3; }
   }
+  // While hiding, Up / Down arrows move the eyes up and down smoothly (eased, with limits) to peek through the wardrobe
+  if (pl.hidden) {
+    pl.pitchV += (f * 1.1 - pl.pitchV) * Math.min(1, dt * 8);
+    pl.pitch = Math.max(-0.8, Math.min(0.8, pl.pitch + pl.pitchV * dt));
+  } else pl.pitchV = 0;
   if (!pl.hidden) {
     const target = EYE + groundY(p.x, p.z) + (moving ? Math.sin(t * 10) * 0.04 : 0);   // head bob
     p.y += (target - p.y) * Math.min(1, dt * 14);
